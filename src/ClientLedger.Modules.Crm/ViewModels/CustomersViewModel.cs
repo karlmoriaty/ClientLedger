@@ -22,6 +22,7 @@ public sealed record StatusFilter(CustomerStatus? Value, string Label)
 public sealed partial class CustomersViewModel : PageViewModel
 {
     private readonly CustomerStore _customerStore;
+    private readonly CustomerCsvService _customerCsv;
     private readonly ContactStore _contactStore;
     private readonly ActivityStore _activityStore;
     private readonly IPermissionService _permissions;
@@ -34,6 +35,7 @@ public sealed partial class CustomersViewModel : PageViewModel
 
     public CustomersViewModel(
         CustomerStore customerStore,
+        CustomerCsvService customerCsv,
         ContactStore contactStore,
         ActivityStore activityStore,
         IPermissionService permissions,
@@ -42,6 +44,7 @@ public sealed partial class CustomersViewModel : PageViewModel
         IAppLog log)
     {
         _customerStore = customerStore;
+        _customerCsv = customerCsv;
         _contactStore = contactStore;
         _activityStore = activityStore;
         _permissions = permissions;
@@ -102,6 +105,9 @@ public sealed partial class CustomersViewModel : PageViewModel
     private bool _canWrite;
 
     [ObservableProperty]
+    private bool _canExport;
+
+    [ObservableProperty]
     private bool _canDelete;
 
     [ObservableProperty]
@@ -110,6 +116,7 @@ public sealed partial class CustomersViewModel : PageViewModel
     public override async Task ActivateAsync(CancellationToken cancellationToken = default)
     {
         CanWrite = _permissions.Has(Permissions.CrmCustomerWrite);
+        CanExport = _permissions.Has(Permissions.CrmDataExport);
         CanDelete = _permissions.Has(Permissions.CrmCustomerDelete);
         CanFollowUp = _permissions.Has(Permissions.CrmActivityWrite);
 
@@ -185,6 +192,88 @@ public sealed partial class CustomersViewModel : PageViewModel
         IsEditing = false;
         Editor = null;
         NoticeText = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ExportCsvAsync()
+    {
+        if (!CanExport)
+        {
+            NoticeText = "当前角色无权导出客户。";
+            return;
+        }
+
+        var path = _dialogs.PickSaveFile(
+            "CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*",
+            $"客户-{_clock.TodayLocal:yyyyMMdd-HHmmss}.csv",
+            "导出客户 CSV");
+
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var count = await _customerCsv.ExportAsync(path).ConfigureAwait(true);
+            NoticeText = $"已导出 {count} 个客户。";
+            _dialogs.Alert("导出完成", $"已导出 {count} 个客户到：\n{path}");
+        }
+        catch (Exception ex)
+        {
+            _log.Error("导出客户 CSV 失败。", ex);
+            _dialogs.Alert("导出失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportCsvAsync()
+    {
+        if (!CanWrite)
+        {
+            NoticeText = "当前角色无权导入客户。";
+            return;
+        }
+
+        var path = _dialogs.PickOpenFile("CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*", "导入客户 CSV");
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var preview = await _customerCsv.ParseAsync(path).ConfigureAwait(true);
+            if (preview.Errors.Count > 0)
+            {
+                _dialogs.Alert("CSV 校验失败", string.Join(Environment.NewLine, preview.Errors.Take(10)));
+                return;
+            }
+
+            if (preview.Customers.Count == 0)
+            {
+                NoticeText = "CSV 中没有可导入的客户。";
+                return;
+            }
+
+            if (!_dialogs.Confirm(
+                    "导入客户",
+                    $"将导入 {preview.Customers.Count} 条客户记录，ID 已存在的记录会被更新。是否继续？",
+                    "开始导入"))
+            {
+                return;
+            }
+
+            var result = await _customerCsv.ImportAsync(preview.Customers).ConfigureAwait(true);
+            await RefreshListAsync(CancellationToken.None).ConfigureAwait(true);
+            NoticeText = $"导入完成：新增 {result.Created} 条，更新 {result.Updated} 条。";
+            _dialogs.Alert("导入完成", NoticeText);
+        }
+        catch (Exception ex)
+        {
+            _log.Error("导入客户 CSV 失败。", ex);
+            _dialogs.Alert("导入失败", ex.Message);
+        }
     }
 
     [RelayCommand]

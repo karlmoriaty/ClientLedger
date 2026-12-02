@@ -427,6 +427,11 @@
                                             Content="立即备份"
                                             Style="{StaticResource SecondaryButton}" />
                                     <Button Margin="8,0,0,0"
+                                            Command="{Binding RestoreBackupCommand}"
+                                            Content="从备份还原…"
+                                            IsEnabled="{Binding CanRestore}"
+                                            Style="{StaticResource SecondaryButton}" />
+                                    <Button Margin="8,0,0,0"
                                             Command="{Binding OpenDataFolderCommand}"
                                             Content="打开数据目录"
                                             Style="{StaticResource SecondaryButton}" />
@@ -435,6 +440,10 @@
                                             Content="打开日志目录"
                                             Style="{StaticResource SecondaryButton}" />
                                 </StackPanel>
+                                <TextBlock Margin="0,10,0,0"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource Ink3}"
+                                           Text="还原会先自动备份当前数据，并在下次启动时生效。" />
                             </StackPanel>
                         </Border>
 

@@ -12,6 +12,7 @@ namespace ClientLedger.App.Services;
 /// 3) 许可证（决定可用状态）；4) 模块种子（空库首启体验）。
 /// </summary>
 public sealed class AppBootstrapRunner(
+    PendingRestoreService pendingRestore,
     DatabaseInitializer databaseInitializer,
     IUserContext userContext,
     ILicenseService license,
@@ -20,6 +21,7 @@ public sealed class AppBootstrapRunner(
 {
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
+        await pendingRestore.ApplyAsync(cancellationToken).ConfigureAwait(false);
         await databaseInitializer.InitializeAsync(cancellationToken).ConfigureAwait(false);
         await userContext.LoadAsync(cancellationToken).ConfigureAwait(false);
         await license.RefreshAsync(cancellationToken).ConfigureAwait(false);

@@ -6,7 +6,7 @@ public interface IDialogService
 
     void Alert(string title, string message);
 
-    string? PickOpenFile(string filter, string title = "选择文件");
+    string? PickOpenFile(string filter, string title = "选择文件", string? initialDirectory = null);
 
     string? PickSaveFile(string filter, string suggestedName, string title = "保存文件");
 }

@@ -64,6 +64,7 @@ public static class AppBootstrap
         services.AddSingleton<IReadOnlyList<IModule>>(modules);
         services.AddSingleton<IMigrationSource, PlatformMigrationSource>();
         services.AddSingleton<DatabaseInitializer>();
+        services.AddSingleton<PendingRestoreService>();
         services.AddSingleton<AppBootstrapRunner>();
 
         services.AddSingleton<DataMaintenanceService>();

@@ -148,6 +148,9 @@ public sealed partial class SettingsViewModel : PageViewModel
     private bool _canResetData;
 
     [ObservableProperty]
+    private bool _canRestore;
+
+    [ObservableProperty]
     private bool _canManageLicense;
 
     [ObservableProperty]
@@ -254,6 +257,46 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private async Task RestoreBackupAsync()
+    {
+        if (!CanRestore)
+        {
+            NoticeText = "当前角色无权从备份还原数据。";
+            return;
+        }
+
+        var path = _dialogs.PickOpenFile(
+            "数据库备份 (*.db)|*.db|所有文件 (*.*)|*.*",
+            "从备份还原",
+            _paths.BackupDirectory);
+
+        if (path is null)
+        {
+            return;
+        }
+
+        if (!_dialogs.Confirm(
+                "还原数据",
+                "当前数据会先自动备份，所选备份将在下次启动 ClientLedger 时替换当前数据库。是否继续？",
+                "准备还原",
+                danger: true))
+        {
+            return;
+        }
+
+        try
+        {
+            var safetyBackup = await _maintenance.PrepareRestoreAsync(path).ConfigureAwait(true);
+            _dialogs.Alert("还原已准备", $"已生成安全备份：\n{safetyBackup}\n\n请关闭并重新启动 ClientLedger 完成还原。");
+        }
+        catch (Exception ex)
+        {
+            _log.Error("准备数据还原失败。", ex);
+            _dialogs.Alert("还原失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
     private async Task ClearDemoAsync()
     {
         if (!_permissions.Has(Permissions.PlatformDataReset))
@@ -328,6 +371,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         CanReadAudit = session.Has(Permissions.PlatformAuditRead);
         CanManageSettings = session.Has(Permissions.PlatformSettingsWrite);
         CanResetData = session.Has(Permissions.PlatformDataReset);
+        CanRestore = session.Has(Permissions.PlatformDataRestore);
         CanManageLicense = session.Has(Permissions.PlatformLicenseManage);
 
         PermissionItems.Clear();

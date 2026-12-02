@@ -12,14 +12,15 @@ public sealed class DialogService : IDialogService
     public void Alert(string title, string message) =>
         MessageDialog.Show(title, message, "知道了", cancelText: null, danger: false, Owner);
 
-    public string? PickOpenFile(string filter, string title = "选择文件")
+    public string? PickOpenFile(string filter, string title = "选择文件", string? initialDirectory = null)
     {
         var dialog = new OpenFileDialog
         {
             Filter = filter,
             Title = title,
             CheckFileExists = true,
-            Multiselect = false
+            Multiselect = false,
+            InitialDirectory = initialDirectory ?? string.Empty
         };
 
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;

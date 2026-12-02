@@ -19,6 +19,7 @@ public sealed class AppPaths
         ModuleDataRoot = Path.Combine(RootDirectory, "modules");
         LocksDirectory = Path.Combine(RootDirectory, "locks");
         DatabaseFilePath = Path.Combine(DataDirectory, "clientledger.db");
+        RestoreMarkerPath = Path.Combine(RootDirectory, "restore.pending.json");
 
         EnsureDirectory(RootDirectory);
         EnsureDirectory(DataDirectory);
@@ -44,6 +45,8 @@ public sealed class AppPaths
     public string LocksDirectory { get; }
 
     public string DatabaseFilePath { get; }
+
+    public string RestoreMarkerPath { get; }
 
     public string GetModuleDataDirectory(string moduleId)
     {

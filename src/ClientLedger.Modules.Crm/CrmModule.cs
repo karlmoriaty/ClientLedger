@@ -33,6 +33,7 @@ public sealed class CrmModule : IModule
         services.AddSingleton<IMigrationSource, CrmMigrationSource>();
 
         services.AddSingleton<CustomerStore>();
+        services.AddSingleton<CustomerCsvService>();
         services.AddSingleton<ContactStore>();
         services.AddSingleton<ActivityStore>();
         services.AddSingleton<ScheduleStore>();

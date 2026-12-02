@@ -11,6 +11,7 @@ public static class Permissions
     public const string PlatformSettingsWrite = "platform.settings.write";
     public const string PlatformLicenseManage = "platform.license.manage";
     public const string PlatformDataBackup = "platform.data.backup";
+    public const string PlatformDataRestore = "platform.data.restore";
     public const string PlatformDataReset = "platform.data.reset";
 
     // ----- CRM -----
@@ -36,7 +37,7 @@ public static class Permissions
 
     public static IReadOnlyList<string> All { get; } =
     [
-        PlatformAuditRead, PlatformSettingsWrite, PlatformLicenseManage, PlatformDataBackup, PlatformDataReset,
+        PlatformAuditRead, PlatformSettingsWrite, PlatformLicenseManage, PlatformDataBackup, PlatformDataRestore, PlatformDataReset,
         CrmCustomerRead, CrmCustomerWrite, CrmCustomerDelete,
         CrmContactRead, CrmContactWrite,
         CrmActivityRead, CrmActivityWrite,
@@ -52,6 +53,7 @@ public static class Permissions
         PlatformSettingsWrite => "调整角色与权限",
         PlatformLicenseManage => "管理许可证",
         PlatformDataBackup => "备份数据",
+        PlatformDataRestore => "从备份还原数据",
         PlatformDataReset => "清除示例数据",
 
         CrmCustomerRead => "查看客户档案",
@@ -133,7 +135,7 @@ public static class RoleCatalog
     public static string Description(UserRole role) => role switch
     {
         UserRole.Owner => "全部权限，含授权、数据重置与审计。",
-        UserRole.Manager => "可管理客户与报价、导出数据、查看审计；不能改授权与重置数据。",
+        UserRole.Manager => "可管理客户与报价、备份与导出数据、查看审计；不能恢复数据、改授权与重置数据。",
         UserRole.Staff => "可录入客户、跟进、日程与报价；只能看到自己负责的客户。",
         _ => "只读全部数据，不能修改任何内容。"
     };

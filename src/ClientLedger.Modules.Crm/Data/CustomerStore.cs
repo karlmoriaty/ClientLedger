@@ -112,79 +112,121 @@ public sealed class CustomerStore(
 
         return await unitOfWork.ExecuteAsync(async (connection, transaction) =>
         {
-            var existing = await connection.QuerySingleAsync(
-                transaction,
-                $"SELECT {Columns} FROM crm_customer WHERE id = $id;",
-                Map,
-                cancellationToken,
-                ("$id", customer.Id)).ConfigureAwait(false);
-
-            var now = clock.UtcNow;
-            var record = customer with
-            {
-                Owner = string.IsNullOrWhiteSpace(customer.Owner) ? userContext.Current.Actor : customer.Owner,
-                CreatedUtc = existing?.CreatedUtc ?? now,
-                UpdatedUtc = now
-            };
-
-            await connection.ExecuteAsync(
-                transaction,
-                """
-                INSERT INTO crm_customer
-                    (id, name, industry, scale, source, grade, status, owner, phone, email, website, address, tags, note, created_utc, updated_utc, is_deleted)
-                VALUES
-                    ($id, $name, $industry, $scale, $source, $grade, $status, $owner, $phone, $email, $website, $address, $tags, $note, $created, $updated, 0)
-                ON CONFLICT(id) DO UPDATE SET
-                    name = excluded.name,
-                    industry = excluded.industry,
-                    scale = excluded.scale,
-                    source = excluded.source,
-                    grade = excluded.grade,
-                    status = excluded.status,
-                    owner = excluded.owner,
-                    phone = excluded.phone,
-                    email = excluded.email,
-                    website = excluded.website,
-                    address = excluded.address,
-                    tags = excluded.tags,
-                    note = excluded.note,
-                    updated_utc = excluded.updated_utc,
-                    is_deleted = 0;
-                """,
-                cancellationToken,
-                ("$id", record.Id),
-                ("$name", record.Name),
-                ("$industry", record.Industry),
-                ("$scale", record.Scale),
-                ("$source", record.Source),
-                ("$grade", record.Grade.ToString()),
-                ("$status", record.Status.ToString()),
-                ("$owner", record.Owner),
-                ("$phone", record.Phone),
-                ("$email", record.Email),
-                ("$website", record.Website),
-                ("$address", record.Address),
-                ("$tags", record.Tags),
-                ("$note", record.Note),
-                ("$created", SqliteValue.Db(record.CreatedUtc)),
-                ("$updated", SqliteValue.Db(record.UpdatedUtc))).ConfigureAwait(false);
-
-            await audit.WriteAsync(
-                transaction,
-                new AuditEntry
-                {
-                    ModuleId = "crm",
-                    Action = existing is null ? "crm.customer.create" : "crm.customer.update",
-                    EntityType = "customer",
-                    EntityId = record.Id,
-                    Summary = record.Name,
-                    BeforeJson = AuditJson.Of(existing),
-                    AfterJson = AuditJson.Of(record)
-                },
-                cancellationToken).ConfigureAwait(false);
-
+            var (record, _) = await UpsertCoreAsync(connection, transaction, customer, null, cancellationToken).ConfigureAwait(false);
             return record.Id;
         }, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<(int Created, int Updated)> ImportAsync(IReadOnlyList<Customer> customers, CancellationToken cancellationToken = default)
+    {
+        permissions.Demand(Permissions.CrmCustomerWrite);
+
+        if (customers.Count == 0)
+        {
+            return (0, 0);
+        }
+
+        return await unitOfWork.ExecuteAsync(async (connection, transaction) =>
+        {
+            var created = 0;
+            var updated = 0;
+
+            foreach (var customer in customers)
+            {
+                var (_, wasCreated) = await UpsertCoreAsync(connection, transaction, customer, "crm.customer.import", cancellationToken).ConfigureAwait(false);
+                if (wasCreated)
+                {
+                    created++;
+                }
+                else
+                {
+                    updated++;
+                }
+            }
+
+            return (created, updated);
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<(Customer Record, bool Created)> UpsertCoreAsync(
+        System.Data.Common.DbConnection connection,
+        System.Data.Common.DbTransaction transaction,
+        Customer customer,
+        string? importAction,
+        CancellationToken cancellationToken)
+    {
+        var existing = await connection.QuerySingleAsync(
+            transaction,
+            $"SELECT {Columns} FROM crm_customer WHERE id = $id;",
+            Map,
+            cancellationToken,
+            ("$id", customer.Id)).ConfigureAwait(false);
+
+        var now = clock.UtcNow;
+        var record = customer with
+        {
+            Owner = string.IsNullOrWhiteSpace(customer.Owner) ? userContext.Current.Actor : customer.Owner,
+            CreatedUtc = existing?.CreatedUtc ?? (customer.CreatedUtc == default ? now : customer.CreatedUtc),
+            UpdatedUtc = now
+        };
+
+        await connection.ExecuteAsync(
+            transaction,
+            """
+            INSERT INTO crm_customer
+                (id, name, industry, scale, source, grade, status, owner, phone, email, website, address, tags, note, created_utc, updated_utc, is_deleted)
+            VALUES
+                ($id, $name, $industry, $scale, $source, $grade, $status, $owner, $phone, $email, $website, $address, $tags, $note, $created, $updated, 0)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                industry = excluded.industry,
+                scale = excluded.scale,
+                source = excluded.source,
+                grade = excluded.grade,
+                status = excluded.status,
+                owner = excluded.owner,
+                phone = excluded.phone,
+                email = excluded.email,
+                website = excluded.website,
+                address = excluded.address,
+                tags = excluded.tags,
+                note = excluded.note,
+                updated_utc = excluded.updated_utc,
+                is_deleted = 0;
+            """,
+            cancellationToken,
+            ("$id", record.Id),
+            ("$name", record.Name),
+            ("$industry", record.Industry),
+            ("$scale", record.Scale),
+            ("$source", record.Source),
+            ("$grade", record.Grade.ToString()),
+            ("$status", record.Status.ToString()),
+            ("$owner", record.Owner),
+            ("$phone", record.Phone),
+            ("$email", record.Email),
+            ("$website", record.Website),
+            ("$address", record.Address),
+            ("$tags", record.Tags),
+            ("$note", record.Note),
+            ("$created", SqliteValue.Db(record.CreatedUtc)),
+            ("$updated", SqliteValue.Db(record.UpdatedUtc))).ConfigureAwait(false);
+
+        await audit.WriteAsync(
+            transaction,
+            new AuditEntry
+            {
+                ModuleId = "crm",
+                Action = importAction ?? (existing is null ? "crm.customer.create" : "crm.customer.update"),
+                EntityType = "customer",
+                EntityId = record.Id,
+                Summary = record.Name,
+                BeforeJson = AuditJson.Of(existing),
+                AfterJson = AuditJson.Of(record)
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        return (record, existing is null);
     }
 
     /// <summary>
