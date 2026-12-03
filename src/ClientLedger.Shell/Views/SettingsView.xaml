@@ -394,6 +394,99 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="报价单">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="公司资料" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Style="{StaticResource Caption}"
+                                           Text="用于报价单打印和 PDF 导出；公司名称为空时使用应用公司名。"
+                                           TextWrapping="Wrap" />
+
+                                <TextBlock Margin="0,14,0,0" Style="{StaticResource FieldLabel}" Text="公司名称" />
+                                <TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="电话" />
+                                        <TextBox Text="{Binding CompanyPhone, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="邮箱" />
+                                        <TextBox Text="{Binding CompanyEmail, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Margin="0,12,0,0" Style="{StaticResource FieldLabel}" Text="地址" />
+                                <TextBox Height="48"
+                                         AcceptsReturn="True"
+                                         Text="{Binding CompanyAddress, UpdateSourceTrigger=PropertyChanged}"
+                                         TextWrapping="Wrap" />
+
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="税号" />
+                                        <TextBox Text="{Binding CompanyTaxNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="开户行" />
+                                        <TextBox Text="{Binding CompanyBankName, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Margin="0,12,0,0" Style="{StaticResource FieldLabel}" Text="银行账号" />
+                                <TextBox Text="{Binding CompanyBankAccount, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Margin="0,12,0,0" Style="{StaticResource FieldLabel}" Text="Logo" />
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" IsReadOnly="True" Text="{Binding CompanyLogoPath}" />
+                                    <Button Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding PickCompanyLogoCommand}"
+                                            Content="选择图片…"
+                                            IsEnabled="{Binding CanManageSettings}"
+                                            Style="{StaticResource SecondaryButton}" />
+                                    <Button Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding ClearCompanyLogoCommand}"
+                                            Content="清除"
+                                            IsEnabled="{Binding CanManageSettings}"
+                                            Style="{StaticResource GhostButton}" />
+                                </Grid>
+
+                                <TextBlock Margin="0,12,0,0" Style="{StaticResource FieldLabel}" Text="页脚备注" />
+                                <TextBox Height="56"
+                                         AcceptsReturn="True"
+                                         Text="{Binding QuoteFooterNote, UpdateSourceTrigger=PropertyChanged}"
+                                         TextWrapping="Wrap" />
+
+                                <Button Margin="0,16,0,0"
+                                        HorizontalAlignment="Left"
+                                        Command="{Binding SaveCompanyProfileCommand}"
+                                        Content="保存报价单资料"
+                                        IsEnabled="{Binding CanManageSettings}"
+                                        Style="{StaticResource PrimaryButton}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ===== 数据 ===== -->
             <TabItem Header="数据">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

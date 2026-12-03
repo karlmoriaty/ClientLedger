@@ -1,6 +1,7 @@
 using System.Printing;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using ClientLedger.Data;
 using ClientLedger.Foundation.Platform;
 using ClientLedger.Modules.Crm.Data;
 using ClientLedger.Modules.Crm.Domain;
@@ -12,6 +13,7 @@ namespace ClientLedger.Modules.Crm.Documents;
 public sealed class QuoteDocumentService(
     QuoteDocumentBuilder builder,
     CustomerStore customerStore,
+    ISettingsStore settings,
     IPermissionService permissions,
     IAppLog log)
 {
@@ -20,7 +22,8 @@ public sealed class QuoteDocumentService(
         permissions.Demand(Permissions.CrmQuoteRead);
 
         var customer = await LoadCustomerAsync(view, cancellationToken).ConfigureAwait(true);
-        var document = builder.Build(view, customer);
+        var profile = await LoadProfileAsync(cancellationToken).ConfigureAwait(true);
+        var document = builder.Build(view, customer, profile);
         var dialog = new PrintDialog();
 
         if (dialog.ShowDialog() != true)
@@ -37,7 +40,8 @@ public sealed class QuoteDocumentService(
         permissions.Demand(Permissions.CrmQuoteRead);
 
         var customer = await LoadCustomerAsync(view, cancellationToken).ConfigureAwait(true);
-        var document = builder.Build(view, customer);
+        var profile = await LoadProfileAsync(cancellationToken).ConfigureAwait(true);
+        var document = builder.Build(view, customer, profile);
 
         var queue = FindPdfQueue();
         var dialog = new PrintDialog
@@ -58,6 +62,19 @@ public sealed class QuoteDocumentService(
         catch (Exception ex)
         {
             log.Warn($"读取报价客户信息失败，继续使用报价上的客户名称：{view.Quote.Number}", ex);
+            return null;
+        }
+    }
+
+    private async Task<CompanyProfile?> LoadProfileAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await settings.GetJsonAsync<CompanyProfile>(CompanyProfile.SettingsKey, cancellationToken).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            log.Warn("读取报价单公司资料失败，使用默认抬头。", ex);
             return null;
         }
     }

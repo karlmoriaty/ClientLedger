@@ -1,6 +1,9 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using ClientLedger.Foundation.Platform;
 using ClientLedger.Modules.Crm.Domain;
 
@@ -13,7 +16,7 @@ public sealed class QuoteDocumentBuilder(AppInfo appInfo, IClock clock)
     private static readonly Brush HeaderBrush = new SolidColorBrush(Color.FromRgb(242, 239, 233));
     private static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(110, 110, 110));
 
-    public FlowDocument Build(QuoteView view, Customer? customer)
+    public FlowDocument Build(QuoteView view, Customer? customer, CompanyProfile? profile = null)
     {
         var document = new FlowDocument
         {
@@ -26,40 +29,116 @@ public sealed class QuoteDocumentBuilder(AppInfo appInfo, IClock clock)
             Foreground = Brushes.Black
         };
 
-        document.Blocks.Add(BuildHeader(view));
+        document.Blocks.Add(BuildHeader(view, profile));
         document.Blocks.Add(BuildCustomerBlock(view, customer));
         document.Blocks.Add(BuildLinesTable(view));
         document.Blocks.Add(BuildTotals(view));
         document.Blocks.Add(BuildNote(view));
         document.Blocks.Add(BuildSignature());
-        document.Blocks.Add(BuildFooter(view));
+        document.Blocks.Add(BuildFooter(view, profile));
         return document;
     }
 
-    private Section BuildHeader(QuoteView view)
+    private Section BuildHeader(QuoteView view, CompanyProfile? profile)
     {
-        var paragraph = new Paragraph
+        var title = new Paragraph
         {
-            Margin = new Thickness(0, 0, 0, 4)
+            Margin = new Thickness(0, 0, 0, 2)
         };
-
-        paragraph.Inlines.Add(new Run("报价单")
+        title.Inlines.Add(new Run("报价单")
         {
             FontSize = 26,
             FontWeight = FontWeights.SemiBold,
             Foreground = Brushes.Black
         });
 
-        paragraph.Inlines.Add(new LineBreak());
-        paragraph.Inlines.Add(new Run($"{appInfo.ProductName} · {appInfo.Company}")
+        var company = new Paragraph
         {
-            FontSize = 10,
-            Foreground = MutedBrush
+            Margin = new Thickness(0, 4, 0, 0),
+            FontSize = 10.5
+        };
+        var companyName = string.IsNullOrWhiteSpace(profile?.CompanyName) ? appInfo.Company : profile.CompanyName;
+        company.Inlines.Add(new Run(companyName)
+        {
+            FontSize = 11.5,
+            FontWeight = FontWeights.SemiBold
         });
+
+        var contactParts = new List<string>();
+        AddIfPresent(contactParts, profile?.Phone);
+        AddIfPresent(contactParts, profile?.Email);
+        AddIfPresent(contactParts, profile?.Address);
+        if (contactParts.Count > 0)
+        {
+            company.Inlines.Add(new LineBreak());
+            company.Inlines.Add(new Run(string.Join(" · ", contactParts))
+            {
+                Foreground = MutedBrush
+            });
+        }
+
+        var bankParts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(profile?.TaxNumber))
+        {
+            bankParts.Add($"税号：{profile.TaxNumber}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(profile?.BankName))
+        {
+            bankParts.Add($"开户行：{profile.BankName}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(profile?.BankAccount))
+        {
+            bankParts.Add($"账号：{profile.BankAccount}");
+        }
+
+        if (bankParts.Count > 0)
+        {
+            company.Inlines.Add(new LineBreak());
+            company.Inlines.Add(new Run(string.Join(" · ", bankParts))
+            {
+                Foreground = MutedBrush
+            });
+        }
+
+        var headerTable = new Table
+        {
+            CellSpacing = 0,
+            Margin = new Thickness(0)
+        };
+        headerTable.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        headerTable.Columns.Add(new TableColumn { Width = new GridLength(150) });
+
+        var group = new TableRowGroup();
+        var row = new TableRow();
+        var leftCell = new TableCell
+        {
+            Padding = new Thickness(0),
+            BorderThickness = new Thickness(0)
+        };
+        leftCell.Blocks.Add(title);
+        leftCell.Blocks.Add(company);
+        row.Cells.Add(leftCell);
+
+        var rightCell = new TableCell
+        {
+            Padding = new Thickness(0),
+            BorderThickness = new Thickness(0)
+        };
+        var logo = BuildLogo(profile?.LogoPath);
+        if (logo is not null)
+        {
+            rightCell.Blocks.Add(logo);
+        }
+
+        row.Cells.Add(rightCell);
+        group.Rows.Add(row);
+        headerTable.RowGroups.Add(group);
 
         var meta = new Paragraph
         {
-            Margin = new Thickness(0, 6, 0, 0),
+            Margin = new Thickness(0, 8, 0, 0),
             FontSize = 10.5
         };
         meta.Inlines.Add(new Run($"单号：{view.Quote.Number}    日期：{Formats.Day(view.Quote.CreatedUtc)}    状态：{view.Quote.StatusText}")
@@ -73,7 +152,7 @@ public sealed class QuoteDocumentBuilder(AppInfo appInfo, IClock clock)
         });
 
         var section = new Section();
-        section.Blocks.Add(paragraph);
+        section.Blocks.Add(headerTable);
         section.Blocks.Add(meta);
         return section;
     }
@@ -186,13 +265,59 @@ public sealed class QuoteDocumentBuilder(AppInfo appInfo, IClock clock)
         FontSize = 11
     };
 
-    private Paragraph BuildFooter(QuoteView view) => new(new Run($"本报价由 {appInfo.ProductName} {appInfo.DisplayVersion} 生成 · {view.Quote.Number}"))
+    private Paragraph BuildFooter(QuoteView view, CompanyProfile? profile)
     {
-        Margin = new Thickness(0, 28, 0, 0),
-        FontSize = 9,
-        Foreground = MutedBrush,
-        TextAlignment = TextAlignment.Center
-    };
+        var footer = string.IsNullOrWhiteSpace(profile?.FooterNote)
+            ? $"本报价由 {appInfo.ProductName} {appInfo.DisplayVersion} 生成 · {view.Quote.Number}"
+            : $"{profile.FooterNote} · {view.Quote.Number}";
+
+        return new Paragraph(new Run(footer))
+        {
+            Margin = new Thickness(0, 28, 0, 0),
+            FontSize = 9,
+            Foreground = MutedBrush,
+            TextAlignment = TextAlignment.Center
+        };
+    }
+
+    private static BlockUIContainer? BuildLogo(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.UriSource = new Uri(path, UriKind.Absolute);
+            bitmap.EndInit();
+            bitmap.Freeze();
+
+            return new BlockUIContainer(new Image
+            {
+                Source = bitmap,
+                Width = 130,
+                Height = 64,
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Right
+            });
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static void AddIfPresent(ICollection<string> values, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            values.Add(value);
+        }
+    }
 
     private static void AddInfoRow(TableRowGroup group, string label, string value)
     {

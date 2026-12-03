@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using ClientLedger.Data;
 using ClientLedger.Data.Audit;
 using ClientLedger.Foundation.Contracts;
@@ -131,6 +132,33 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     [ObservableProperty]
     private string _backupPath = string.Empty;
+
+    [ObservableProperty]
+    private string _companyName = string.Empty;
+
+    [ObservableProperty]
+    private string _companyPhone = string.Empty;
+
+    [ObservableProperty]
+    private string _companyEmail = string.Empty;
+
+    [ObservableProperty]
+    private string _companyAddress = string.Empty;
+
+    [ObservableProperty]
+    private string _companyTaxNumber = string.Empty;
+
+    [ObservableProperty]
+    private string _companyBankName = string.Empty;
+
+    [ObservableProperty]
+    private string _companyBankAccount = string.Empty;
+
+    [ObservableProperty]
+    private string _quoteFooterNote = string.Empty;
+
+    [ObservableProperty]
+    private string _companyLogoPath = string.Empty;
 
     [ObservableProperty]
     private string _versionText = string.Empty;
@@ -297,6 +325,93 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private async Task SaveCompanyProfileAsync()
+    {
+        if (!CanManageSettings)
+        {
+            NoticeText = "当前角色无权修改报价单资料。";
+            return;
+        }
+
+        try
+        {
+            var profile = new CompanyProfile
+            {
+                CompanyName = CompanyName.Trim(),
+                Phone = CompanyPhone.Trim(),
+                Email = CompanyEmail.Trim(),
+                Address = CompanyAddress.Trim(),
+                TaxNumber = CompanyTaxNumber.Trim(),
+                BankName = CompanyBankName.Trim(),
+                BankAccount = CompanyBankAccount.Trim(),
+                FooterNote = QuoteFooterNote.Trim(),
+                LogoPath = CompanyLogoPath
+            };
+
+            await _settings.SetJsonAsync(CompanyProfile.SettingsKey, profile).ConfigureAwait(true);
+            NoticeText = "报价单资料已保存。";
+        }
+        catch (Exception ex)
+        {
+            _log.Error("保存报价单资料失败。", ex);
+            _dialogs.Alert("保存失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PickCompanyLogoAsync()
+    {
+        if (!CanManageSettings)
+        {
+            NoticeText = "当前角色无权修改报价单资料。";
+            return;
+        }
+
+        var path = _dialogs.PickOpenFile(
+            "图片文件 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg|所有文件 (*.*)|*.*",
+            "选择报价单 Logo");
+
+        if (path is null)
+        {
+            return;
+        }
+
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+        if (extension is not ".png" and not ".jpg" and not ".jpeg")
+        {
+            NoticeText = "Logo 仅支持 PNG、JPG 或 JPEG 图片。";
+            return;
+        }
+
+        try
+        {
+            var assetsDirectory = Path.Combine(_paths.DataDirectory, "assets");
+            Directory.CreateDirectory(assetsDirectory);
+            var target = Path.Combine(assetsDirectory, $"quote-logo{extension}");
+            await using (var source = File.OpenRead(path))
+            await using (var destination = File.Create(target))
+            {
+                await source.CopyToAsync(destination).ConfigureAwait(true);
+            }
+
+            CompanyLogoPath = target;
+            NoticeText = "Logo 已选择，点击「保存报价单资料」后生效。";
+        }
+        catch (Exception ex)
+        {
+            _log.Error("复制报价单 Logo 失败。", ex);
+            _dialogs.Alert("选择 Logo 失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private void ClearCompanyLogo()
+    {
+        CompanyLogoPath = string.Empty;
+        NoticeText = "Logo 已清除，点击「保存报价单资料」后生效。";
+    }
+
+    [RelayCommand]
     private async Task ClearDemoAsync()
     {
         if (!_permissions.Has(Permissions.PlatformDataReset))
@@ -424,6 +539,17 @@ public sealed partial class SettingsViewModel : PageViewModel
         var autoCheck = await _settings.GetAsync("update.autoCheck", cancellationToken).ConfigureAwait(true);
         AutoCheckUpdates = autoCheck != "0";
         _suppressAutoCheckWrite = false;
+
+        var companyProfile = await _settings.GetJsonAsync<CompanyProfile>(CompanyProfile.SettingsKey, cancellationToken).ConfigureAwait(true) ?? new CompanyProfile();
+        CompanyName = companyProfile.CompanyName;
+        CompanyPhone = companyProfile.Phone;
+        CompanyEmail = companyProfile.Email;
+        CompanyAddress = companyProfile.Address;
+        CompanyTaxNumber = companyProfile.TaxNumber;
+        CompanyBankName = companyProfile.BankName;
+        CompanyBankAccount = companyProfile.BankAccount;
+        QuoteFooterNote = companyProfile.FooterNote;
+        CompanyLogoPath = companyProfile.LogoPath;
 
         RefreshUpdateState();
     }

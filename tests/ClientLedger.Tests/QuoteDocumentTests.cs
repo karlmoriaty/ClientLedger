@@ -53,7 +53,14 @@ public sealed class QuoteDocumentTests
                     Address = "上海市"
                 };
 
-                var document = builder.Build(view, customer);
+                var profile = new CompanyProfile
+                {
+                    CompanyName = "测试公司",
+                    Phone = "021-12345678",
+                    Address = "上海市",
+                    FooterNote = "测试页脚"
+                };
+                var document = builder.Build(view, customer, profile);
                 text = new TextRange(document.ContentStart, document.ContentEnd).Text;
             }
             catch (Exception ex)
@@ -72,6 +79,8 @@ public sealed class QuoteDocumentTests
         Assert.Contains("Q202612-001", text);
         Assert.Contains("客户甲", text);
         Assert.Contains("咨询服务", text);
+        Assert.Contains("测试公司", text);
+        Assert.Contains("测试页脚", text);
         Assert.Contains("含税合计", text);
         Assert.Contains("1,932.30", text);
     }
