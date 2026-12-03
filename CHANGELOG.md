@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.3 (2026-12-03)
+
+### Added
+- 报价单打印：报价详情页可将选中报价按 A4 版式发送到系统打印机。
+- 报价单 PDF：通过 Windows `Microsoft Print to PDF` 输出 PDF，包含客户信息、明细、折扣、税额、合计、备注和确认签名区。
+- 报价单版式说明文档 `docs/design/quote-pdf-print.md`。
+
 ## v1.0.2 (2026-12-02)
 
 ### Added

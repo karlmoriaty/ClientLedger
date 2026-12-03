@@ -39,6 +39,8 @@ public sealed class CrmModule : IModule
         services.AddSingleton<ScheduleStore>();
         services.AddSingleton<QuoteStore>();
         services.AddSingleton<ReportStore>();
+        services.AddSingleton<Documents.QuoteDocumentBuilder>();
+        services.AddSingleton<Documents.QuoteDocumentService>();
 
         services.AddSingleton<CrmSeeder>();
         services.AddSingleton<IDemoDataContributor>(sp => sp.GetRequiredService<CrmSeeder>());

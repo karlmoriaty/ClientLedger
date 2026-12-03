@@ -19,6 +19,7 @@ public sealed partial class QuotesViewModel : PageViewModel
 {
     private readonly QuoteStore _quoteStore;
     private readonly CustomerStore _customerStore;
+    private readonly Documents.QuoteDocumentService _quoteDocuments;
     private readonly IPermissionService _permissions;
     private readonly IDialogService _dialogs;
     private readonly IAppLog _log;
@@ -28,12 +29,14 @@ public sealed partial class QuotesViewModel : PageViewModel
     public QuotesViewModel(
         QuoteStore quoteStore,
         CustomerStore customerStore,
+        Documents.QuoteDocumentService quoteDocuments,
         IPermissionService permissions,
         IDialogService dialogs,
         IAppLog log)
     {
         _quoteStore = quoteStore;
         _customerStore = customerStore;
+        _quoteDocuments = quoteDocuments;
         _permissions = permissions;
         _dialogs = dialogs;
         _log = log;
@@ -240,6 +243,44 @@ public sealed partial class QuotesViewModel : PageViewModel
         {
             _log.Error("删除报价失败。", ex);
             NoticeText = $"删除失败：{ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintQuoteAsync()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _quoteDocuments.PrintAsync(Selected).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.Error("打印报价单失败。", ex);
+            _dialogs.Alert("打印失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportQuotePdfAsync()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _quoteDocuments.ExportPdfAsync(Selected).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _log.Error("导出报价单 PDF 失败。", ex);
+            _dialogs.Alert("导出 PDF 失败", ex.Message);
         }
     }
 

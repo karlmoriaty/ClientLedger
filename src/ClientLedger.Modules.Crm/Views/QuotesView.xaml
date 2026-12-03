@@ -419,7 +419,17 @@
                                        Visibility="{Binding Selected.Quote.Note, Converter={StaticResource EmptyText}, ConverterParameter=invert}" />
 
                             <StackPanel Margin="0,18,0,0" Orientation="Horizontal">
-                                <Button Command="{Binding MarkSentCommand}"
+                                <Button Command="{Binding PrintQuoteCommand}"
+                                        Content="打印"
+                                        IsEnabled="{Binding HasSelection}"
+                                        Style="{StaticResource SecondaryButton}" />
+                                <Button Margin="8,0,0,0"
+                                        Command="{Binding ExportQuotePdfCommand}"
+                                        Content="导出 PDF"
+                                        IsEnabled="{Binding HasSelection}"
+                                        Style="{StaticResource SecondaryButton}" />
+                                <Button Margin="8,0,0,0"
+                                        Command="{Binding MarkSentCommand}"
                                         Content="标记已发出"
                                         IsEnabled="{Binding CanWrite}"
                                         Style="{StaticResource SecondaryButton}" />
