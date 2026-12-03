@@ -1,0 +1,54 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install --global vpk --version 1.2.161
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Publish
+        run: dotnet publish src/ClientLedger.App/ClientLedger.App.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          vpk pack --packId ClientLedgerApp --packVersion $version --packDir publish/win-x64 --outputDir "releases/$version" --packTitle ClientLedger --packAuthors karlmoriaty --mainExe ClientLedger.exe --releaseNotes "docs/release-notes/$version.md" --runtime win-x64 --channel win
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $dir = "releases/$version"
+          gh release create $env:GITHUB_REF_NAME `
+            "$dir/ClientLedgerApp-win-Setup.exe" `
+            "$dir/ClientLedgerApp-win-Portable.zip" `
+            "$dir/ClientLedgerApp-$version-full.nupkg" `
+            "$dir/RELEASES" `
+            "$dir/assets.win.json" `
+            "$dir/releases.win.json" `
+            --title "ClientLedger $env:GITHUB_REF_NAME" `
+            --notes-file "docs/release-notes/$version.md"
