@@ -35,6 +35,10 @@ public static class Permissions
     public const string CrmReportRead = "crm.report.read";
     public const string CrmDataExport = "crm.data.export";
 
+    // ----- Notes 示例模块 -----
+    public const string NotesRead = "notes.note.read";
+    public const string NotesWrite = "notes.note.write";
+
     public static IReadOnlyList<string> All { get; } =
     [
         PlatformAuditRead, PlatformSettingsWrite, PlatformLicenseManage, PlatformDataBackup, PlatformDataRestore, PlatformDataReset,
@@ -43,7 +47,8 @@ public static class Permissions
         CrmActivityRead, CrmActivityWrite,
         CrmScheduleRead, CrmScheduleWrite,
         CrmQuoteRead, CrmQuoteWrite, CrmQuoteDelete,
-        CrmReportRead, CrmDataExport
+        CrmReportRead, CrmDataExport,
+        NotesRead, NotesWrite
     ];
 
     /// <summary>权限令牌 → 界面文案。新增权限时必须在这里补一条，否则权限页会出现裸令牌。</summary>
@@ -70,6 +75,9 @@ public static class Permissions
         CrmQuoteDelete => "删除报价",
         CrmReportRead => "查看报表",
         CrmDataExport => "导出数据",
+
+        NotesRead => "查看笔记",
+        NotesWrite => "新建与编辑笔记",
         _ => permission
     };
 }
@@ -94,13 +102,15 @@ public static class RoleCatalog
     private static readonly HashSet<string> ReadOnlyPermissions = new(StringComparer.Ordinal)
     {
         Permissions.CrmCustomerRead, Permissions.CrmContactRead, Permissions.CrmActivityRead,
-        Permissions.CrmScheduleRead, Permissions.CrmQuoteRead, Permissions.CrmReportRead
+        Permissions.CrmScheduleRead, Permissions.CrmQuoteRead, Permissions.CrmReportRead,
+        Permissions.NotesRead
     };
 
     private static readonly HashSet<string> StaffPermissions = new(ReadOnlyPermissions, StringComparer.Ordinal)
     {
         Permissions.CrmCustomerWrite, Permissions.CrmContactWrite, Permissions.CrmActivityWrite,
-        Permissions.CrmScheduleWrite, Permissions.CrmQuoteWrite
+        Permissions.CrmScheduleWrite, Permissions.CrmQuoteWrite,
+        Permissions.NotesWrite
     };
 
     private static readonly HashSet<string> ManagerPermissions = new(StaffPermissions, StringComparer.Ordinal)

@@ -5,6 +5,7 @@ using ClientLedger.Foundation.Contracts;
 using ClientLedger.Foundation.Platform;
 using ClientLedger.Licensing;
 using ClientLedger.Modules.Crm;
+using ClientLedger.Modules.Notes;
 using ClientLedger.Security;
 using ClientLedger.Shell.Services;
 using ClientLedger.Shell.ViewModels;
@@ -36,7 +37,8 @@ public static class AppBootstrap
 
         var modules = new List<IModule>
         {
-            new CrmModule()
+            new CrmModule(),
+            new NotesModule()
         };
 
         var moduleContext = new ModuleContext(paths, clock, eventBus, auditStore, log);

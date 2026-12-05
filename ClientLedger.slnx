@@ -6,6 +6,7 @@
     <Project Path="src/ClientLedger.Licensing/ClientLedger.Licensing.csproj" />
     <Project Path="src/ClientLedger.Modules.Crm.Contracts/ClientLedger.Modules.Crm.Contracts.csproj" />
     <Project Path="src/ClientLedger.Modules.Crm/ClientLedger.Modules.Crm.csproj" />
+    <Project Path="src/ClientLedger.Modules.Notes/ClientLedger.Modules.Notes.csproj" />
     <Project Path="src/ClientLedger.Security/ClientLedger.Security.csproj" />
     <Project Path="src/ClientLedger.Shell/ClientLedger.Shell.csproj" />
   </Folder>

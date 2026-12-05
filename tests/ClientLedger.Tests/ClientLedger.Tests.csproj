@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\ClientLedger.Licensing\ClientLedger.Licensing.csproj" />
     <ProjectReference Include="..\..\src\ClientLedger.Modules.Crm.Contracts\ClientLedger.Modules.Crm.Contracts.csproj" />
     <ProjectReference Include="..\..\src\ClientLedger.Modules.Crm\ClientLedger.Modules.Crm.csproj" />
+    <ProjectReference Include="..\..\src\ClientLedger.Modules.Notes\ClientLedger.Modules.Notes.csproj" />
   </ItemGroup>
 
   <ItemGroup>
