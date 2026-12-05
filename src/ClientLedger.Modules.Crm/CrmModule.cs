@@ -35,6 +35,7 @@ public sealed class CrmModule : IModule
         services.AddSingleton<CustomerStore>();
         services.AddSingleton<CustomerCsvService>();
         services.AddSingleton<ContactStore>();
+        services.AddSingleton<ContactCsvService>();
         services.AddSingleton<ActivityStore>();
         services.AddSingleton<ScheduleStore>();
         services.AddSingleton<QuoteStore>();

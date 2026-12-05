@@ -32,11 +32,22 @@
                 <TextBox Width="300"
                          shell:TextBoxAssist.Placeholder="搜索姓名、电话或客户"
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
-                <Button Grid.Column="1"
-                        Command="{Binding NewContactCommand}"
-                        Content="新建联系人"
-                        IsEnabled="{Binding CanWrite}"
-                        Style="{StaticResource PrimaryButton}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Margin="0,0,8,0"
+                            Command="{Binding ImportCsvCommand}"
+                            Content="导入 CSV"
+                            IsEnabled="{Binding CanWrite}"
+                            Style="{StaticResource SecondaryButton}" />
+                    <Button Margin="0,0,8,0"
+                            Command="{Binding ExportCsvCommand}"
+                            Content="导出 CSV"
+                            IsEnabled="{Binding CanExport}"
+                            Style="{StaticResource SecondaryButton}" />
+                    <Button Command="{Binding NewContactCommand}"
+                            Content="新建联系人"
+                            IsEnabled="{Binding CanWrite}"
+                            Style="{StaticResource PrimaryButton}" />
+                </StackPanel>
             </Grid>
 
             <TextBlock Grid.Row="1"

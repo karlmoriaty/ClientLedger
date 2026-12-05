@@ -14,8 +14,10 @@ public sealed partial class ContactsViewModel : PageViewModel
 {
     private readonly ContactStore _contactStore;
     private readonly CustomerStore _customerStore;
+    private readonly ContactCsvService _contactCsv;
     private readonly IPermissionService _permissions;
     private readonly IDialogService _dialogs;
+    private readonly IClock _clock;
     private readonly IAppLog _log;
 
     private int _listVersion;
@@ -23,14 +25,18 @@ public sealed partial class ContactsViewModel : PageViewModel
     public ContactsViewModel(
         ContactStore contactStore,
         CustomerStore customerStore,
+        ContactCsvService contactCsv,
         IPermissionService permissions,
         IDialogService dialogs,
+        IClock clock,
         IAppLog log)
     {
         _contactStore = contactStore;
         _customerStore = customerStore;
+        _contactCsv = contactCsv;
         _permissions = permissions;
         _dialogs = dialogs;
+        _clock = clock;
         _log = log;
     }
 
@@ -63,9 +69,13 @@ public sealed partial class ContactsViewModel : PageViewModel
     [ObservableProperty]
     private bool _canWrite;
 
+    [ObservableProperty]
+    private bool _canExport;
+
     public override async Task ActivateAsync(CancellationToken cancellationToken = default)
     {
         CanWrite = _permissions.Has(Permissions.CrmContactWrite);
+        CanExport = _permissions.Has(Permissions.CrmDataExport);
 
         await LoadCustomersAsync(cancellationToken).ConfigureAwait(true);
         await RefreshListAsync(cancellationToken).ConfigureAwait(true);
@@ -154,6 +164,88 @@ public sealed partial class ContactsViewModel : PageViewModel
         IsEditing = false;
         Editor = null;
         NoticeText = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ExportCsvAsync()
+    {
+        if (!CanExport)
+        {
+            NoticeText = "当前角色无权导出联系人。";
+            return;
+        }
+
+        var path = _dialogs.PickSaveFile(
+            "CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*",
+            $"联系人-{_clock.TodayLocal:yyyyMMdd-HHmmss}.csv",
+            "导出联系人 CSV");
+
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var count = await _contactCsv.ExportAsync(path).ConfigureAwait(true);
+            NoticeText = $"已导出 {count} 个联系人。";
+            _dialogs.Alert("导出完成", $"已导出 {count} 个联系人到：\n{path}");
+        }
+        catch (Exception ex)
+        {
+            _log.Error("导出联系人 CSV 失败。", ex);
+            _dialogs.Alert("导出失败", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportCsvAsync()
+    {
+        if (!CanWrite)
+        {
+            NoticeText = "当前角色无权导入联系人。";
+            return;
+        }
+
+        var path = _dialogs.PickOpenFile("CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*", "导入联系人 CSV");
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var preview = await _contactCsv.ParseAsync(path).ConfigureAwait(true);
+            if (preview.Errors.Count > 0)
+            {
+                _dialogs.Alert("CSV 校验失败", string.Join(Environment.NewLine, preview.Errors.Take(10)));
+                return;
+            }
+
+            if (preview.Contacts.Count == 0)
+            {
+                NoticeText = "CSV 中没有可导入的联系人。";
+                return;
+            }
+
+            if (!_dialogs.Confirm(
+                    "导入联系人",
+                    $"将导入 {preview.Contacts.Count} 条联系人记录，联系人 ID 已存在的记录会被更新。是否继续？",
+                    "开始导入"))
+            {
+                return;
+            }
+
+            var result = await _contactCsv.ImportAsync(preview.Contacts).ConfigureAwait(true);
+            await RefreshListAsync(CancellationToken.None).ConfigureAwait(true);
+            NoticeText = $"导入完成：新增 {result.Created} 条，更新 {result.Updated} 条。";
+            _dialogs.Alert("导入完成", NoticeText);
+        }
+        catch (Exception ex)
+        {
+            _log.Error("导入联系人 CSV 失败。", ex);
+            _dialogs.Alert("导入失败", ex.Message);
+        }
     }
 
     [RelayCommand]

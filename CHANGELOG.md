@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.5 (2026-12-03)
+
+### Added
+- 联系人 CSV 导入/导出：支持中文表头与英文别名、UTF-8 BOM、按联系人 ID 更新、客户 ID 或客户名称关联、主联系人字段和公式注入防护。
+- 联系人导入支持整批事务回滚、客户可见范围校验和 `crm.contact.import` 审计。
+- 联系人 CSV 设计文档 `docs/design/contact-csv.md`。
+
 ## v1.0.4 (2026-12-03)
 
 ### Added
