@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Ink 深色主题令牌：保持 Paper 主题的直角、细线和中低饱和强调色。 -->
+
+    <SolidColorBrush x:Key="Paper0" Color="#FF16181B" />
+    <SolidColorBrush x:Key="Paper1" Color="#FF1D2125" />
+    <SolidColorBrush x:Key="Paper2" Color="#FF23282D" />
+    <SolidColorBrush x:Key="Paper3" Color="#FF2C3238" />
+    <SolidColorBrush x:Key="PaperInset" Color="#FF191C20" />
+
+    <SolidColorBrush x:Key="Line" Color="#FF343A41" />
+    <SolidColorBrush x:Key="LineStrong" Color="#FF4A535D" />
+    <SolidColorBrush x:Key="LineInset" Color="#FF2B3035" />
+
+    <SolidColorBrush x:Key="Ink0" Color="#FFF2F4F6" />
+    <SolidColorBrush x:Key="Ink1" Color="#FFC5CCD4" />
+    <SolidColorBrush x:Key="Ink2" Color="#FF8D98A5" />
+    <SolidColorBrush x:Key="Ink3" Color="#FF6C7783" />
+    <SolidColorBrush x:Key="InkOnAccent" Color="#FFFFFFFF" />
+
+    <SolidColorBrush x:Key="Accent" Color="#FF7FA6CC" />
+    <SolidColorBrush x:Key="AccentHover" Color="#FF9ABBDD" />
+    <SolidColorBrush x:Key="AccentPressed" Color="#FF5E86AC" />
+    <SolidColorBrush x:Key="AccentSoft" Color="#FF1E2A36" />
+    <SolidColorBrush x:Key="AccentLine" Color="#FF3C556C" />
+
+    <SolidColorBrush x:Key="Success" Color="#FF82B99A" />
+    <SolidColorBrush x:Key="SuccessSoft" Color="#FF1B2A23" />
+    <SolidColorBrush x:Key="Warning" Color="#FFD1A35F" />
+    <SolidColorBrush x:Key="WarningSoft" Color="#FF2F271B" />
+    <SolidColorBrush x:Key="Danger" Color="#FFD98B83" />
+    <SolidColorBrush x:Key="DangerSoft" Color="#FF332220" />
+    <SolidColorBrush x:Key="DangerLine" Color="#FF6A4340" />
+    <SolidColorBrush x:Key="NeutralSoft" Color="#FF252A30" />
+
+    <SolidColorBrush x:Key="ScrollThumb" Color="#FF4A515A" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#FF5A636D" />
+    <SolidColorBrush x:Key="ScrollThumbPressed" Color="#FF6B7681" />
+    <SolidColorBrush x:Key="TooltipBackground" Color="#FF252A30" />
+    <SolidColorBrush x:Key="TooltipForeground" Color="#FFF2F4F6" />
+
+</ResourceDictionary>

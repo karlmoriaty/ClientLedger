@@ -43,7 +43,14 @@
     <SolidColorBrush x:Key="WarningSoft" Color="#FFFBF2E3" />
     <SolidColorBrush x:Key="Danger" Color="#FF9A3B33" />
     <SolidColorBrush x:Key="DangerSoft" Color="#FFF9ECEA" />
+    <SolidColorBrush x:Key="DangerLine" Color="#FFDDC4C1" />
     <SolidColorBrush x:Key="NeutralSoft" Color="#FFF1F3F5" />
+
+    <SolidColorBrush x:Key="ScrollThumb" Color="#FFC9CFD8" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#FFB3BBC6" />
+    <SolidColorBrush x:Key="ScrollThumbPressed" Color="#FF97A1AE" />
+    <SolidColorBrush x:Key="TooltipBackground" Color="#FF22262B" />
+    <SolidColorBrush x:Key="TooltipForeground" Color="#FFF2F4F6" />
 
     <!-- 阴影只用于弹层，且极轻 -->
     <DropShadowEffect x:Key="PopupShadow"

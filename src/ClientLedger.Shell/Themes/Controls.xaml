@@ -147,7 +147,7 @@
 
     <Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Background" Value="{StaticResource Paper0}" />
-        <Setter Property="BorderBrush" Value="#FFDDC4C1" />
+        <Setter Property="BorderBrush" Value="{StaticResource DangerLine}" />
         <Setter Property="Foreground" Value="{StaticResource Danger}" />
     </Style>
 
@@ -462,13 +462,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
-                    <Border x:Name="Bd" Margin="2" Background="#FFC9CFD8" />
+                    <Border x:Name="Bd" Margin="2" Background="{StaticResource ScrollThumb}" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFB3BBC6" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ScrollThumbHover}" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF97A1AE" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ScrollThumbPressed}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -813,8 +813,8 @@
     <!-- ============ 其它 ============ -->
 
     <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="#FF22262B" />
-        <Setter Property="Foreground" Value="#FFF2F4F6" />
+        <Setter Property="Background" Value="{StaticResource TooltipBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource TooltipForeground}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="Padding" Value="8,5" />

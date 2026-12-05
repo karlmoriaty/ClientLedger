@@ -106,6 +106,28 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="外观">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="主题" />
+                                <TextBlock Margin="0,6,0,0"
+                                           Style="{StaticResource Caption}"
+                                           Text="浅色 Paper 保持纸张质感；深色 Ink 适合长时间使用。切换后立即生效，并记住到本机。"
+                                           TextWrapping="Wrap" />
+                                <ComboBox Width="220"
+                                          Margin="0,16,0,0"
+                                          HorizontalAlignment="Left"
+                                          DisplayMemberPath="Name"
+                                          ItemsSource="{Binding ThemeOptions}"
+                                          SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ===== 权限 ===== -->
             <TabItem Header="权限">
                 <Grid>

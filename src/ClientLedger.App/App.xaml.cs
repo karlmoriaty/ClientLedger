@@ -4,6 +4,7 @@ using ClientLedger.App.Services;
 using ClientLedger.Data;
 using ClientLedger.Foundation.Contracts;
 using ClientLedger.Foundation.Platform;
+using ClientLedger.Shell.Services;
 using ClientLedger.Shell.Views;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,6 +66,10 @@ public partial class App : Application
 
             // 窗口尚未创建，这里用线程池执行初始化，避免 UI 线程同步上下文参与等待。
             Task.Run(() => runner.RunAsync()).GetAwaiter().GetResult();
+
+            var settings = provider.GetRequiredService<ISettingsStore>();
+            var themeMode = settings.GetAsync("theme.mode").GetAwaiter().GetResult();
+            ThemeService.Apply(themeMode);
 
             var window = provider.GetRequiredService<ShellWindow>();
             MainWindow = window;

@@ -19,6 +19,8 @@ public sealed record RoleOption(UserRole Role, string Name, string Description)
 
 public sealed record PermissionItem(string Token, string Label);
 
+public sealed record ThemeOption(string Mode, string Name);
+
 /// <summary>
 /// 设置页。把底座的四个能力做成可观察、可操作的界面：
 /// 角色与数据范围、审计追溯、许可证、数据维护。
@@ -40,6 +42,7 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     private bool _suppressRoleChange;
     private bool _suppressAutoCheckWrite;
+    private bool _suppressThemeChange;
 
     public SettingsViewModel(
         IUserContext userContext,
@@ -78,6 +81,12 @@ public sealed partial class SettingsViewModel : PageViewModel
             new RoleOption(UserRole.ReadOnly, RoleCatalog.DisplayName(UserRole.ReadOnly), RoleCatalog.Description(UserRole.ReadOnly))
         ];
 
+        ThemeOptions =
+        [
+            new ThemeOption(ThemeService.LightMode, "浅色 Paper"),
+            new ThemeOption(ThemeService.DarkMode, "深色 Ink")
+        ];
+
         VersionText = $"{_appInfo.ProductName} v{_appInfo.DisplayVersion}";
         DatabasePath = _paths.DatabaseFilePath;
         LogPath = _paths.LogDirectory;
@@ -90,12 +99,17 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     public ObservableCollection<RoleOption> Roles { get; }
 
+    public ObservableCollection<ThemeOption> ThemeOptions { get; }
+
     public ObservableCollection<PermissionItem> PermissionItems { get; } = [];
 
     public ObservableCollection<AuditRecord> Audits { get; } = [];
 
     [ObservableProperty]
     private RoleOption? _selectedRole;
+
+    [ObservableProperty]
+    private ThemeOption? _selectedTheme;
 
     [ObservableProperty]
     private string _identityText = string.Empty;
@@ -540,6 +554,12 @@ public sealed partial class SettingsViewModel : PageViewModel
         AutoCheckUpdates = autoCheck != "0";
         _suppressAutoCheckWrite = false;
 
+        _suppressThemeChange = true;
+        var themeMode = await _settings.GetAsync("theme.mode", cancellationToken).ConfigureAwait(true);
+        SelectedTheme = ThemeOptions.FirstOrDefault(
+            option => string.Equals(option.Mode, themeMode, StringComparison.OrdinalIgnoreCase)) ?? ThemeOptions[0];
+        _suppressThemeChange = false;
+
         var companyProfile = await _settings.GetJsonAsync<CompanyProfile>(CompanyProfile.SettingsKey, cancellationToken).ConfigureAwait(true) ?? new CompanyProfile();
         CompanyName = companyProfile.CompanyName;
         CompanyPhone = companyProfile.Phone;
@@ -562,6 +582,18 @@ public sealed partial class SettingsViewModel : PageViewModel
         }
 
         _ = _settings.SetAsync("update.autoCheck", value ? "1" : "0");
+    }
+
+    partial void OnSelectedThemeChanged(ThemeOption? value)
+    {
+        if (_suppressThemeChange || value is null)
+        {
+            return;
+        }
+
+        ThemeService.Apply(value.Mode);
+        _ = _settings.SetAsync("theme.mode", value.Mode);
+        NoticeText = $"已切换为{value.Name}主题。";
     }
 
     private void RefreshUpdateState()
